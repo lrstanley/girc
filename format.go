@@ -303,7 +303,7 @@ func ToRFC1459(input string) string {
 		if input[i] >= 65 && input[i] <= 94 {
 			out += string(rune(input[i]) + 32)
 		} else {
-			out += string(input[i])
+			out += input[i : i+1]
 		}
 	}
 

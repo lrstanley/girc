@@ -329,6 +329,7 @@ var testsToRFC1459 = []struct {
 	{"AbcD", "abcd"},
 	{"!@#$%^&*()_+-=", "!@#$%~&*()_+-="},
 	{"Abcd[]", "abcd{}"},
+	{"#Café[Chat]", "#café{chat}"},
 }
 
 func FuzzToRFC1459(f *testing.F) {
