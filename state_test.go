@@ -289,6 +289,28 @@ func TestState(t *testing.T) {
 	c.Handlers.Remove(cuid)
 }
 
+// Channel and nick names are normalized more than once while updating state, so
+// ToRFC1459 has to be idempotent for non-ASCII names. When it wasn't, parting a
+// channel left its users in state, and their later QUIT caused a panic.
+func TestStateNonASCIIChannelPartThenQuit(t *testing.T) {
+	c := New(Config{Server: "dummy.int", Nick: "nick", User: "user"})
+
+	handleJOIN(c, *ParseEvent(":nick!~user@local.int JOIN #café"))
+	handleJOIN(c, *ParseEvent(":nick2!nick2@other.int JOIN #café"))
+
+	if users := c.UserList(); !reflect.DeepEqual(users, []string{"nick", "nick2"}) {
+		t.Fatalf("Client.UserList() after JOIN == %#v, wanted %#v", users, []string{"nick", "nick2"})
+	}
+
+	handlePART(c, *ParseEvent(":nick!~user@local.int PART #café"))
+
+	if users := c.UserList(); len(users) != 0 {
+		t.Errorf("Client.UserList() after PART == %#v, wanted no users", users)
+	}
+
+	handleQUIT(c, *ParseEvent(":nick2!nick2@other.int QUIT :example reason"))
+}
+
 func TestPermsPrefixes(t *testing.T) {
 	const prefixModes = "qYaohv"
 	const prefixes = "~!&@%+"
