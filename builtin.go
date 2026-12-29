@@ -16,6 +16,7 @@ func (c *Client) registerBuiltins() {
 	c.Handlers.mu.Lock()
 
 	// Built-in things that should always be supported.
+	c.Handlers.register(true, false, RPL_WELCOME, HandlerFunc(handleWelcome))
 	c.Handlers.register(true, true, RPL_WELCOME, HandlerFunc(handleConnect))
 	c.Handlers.register(true, false, PING, HandlerFunc(handlePING))
 	c.Handlers.register(true, false, PONG, HandlerFunc(handlePONG))
@@ -76,22 +77,29 @@ func (c *Client) registerBuiltins() {
 	c.Handlers.mu.Unlock()
 }
 
+// handleWelcome tracks the nick that the server gives us. 99% of the time, it's
+// the one we supplied during connection, but some networks will rename users on
+// connect.
+//
+// Should not run in the background, as later events (e.g. our own JOIN) are
+// compared against our nick.
+func handleWelcome(c *Client, e Event) {
+	if len(e.Params) == 0 {
+		return
+	}
+
+	c.state.Lock()
+	c.state.nick = e.Params[0]
+	c.state.Unlock()
+
+	c.state.notify(c, UPDATE_GENERAL)
+}
+
 // handleConnect is a helper function which lets the client know that enough
 // time has passed and now they can send commands.
 //
 // Should always run in separate thread due to blocking delay.
-func handleConnect(c *Client, e Event) {
-	// This should be the nick that the server gives us. 99% of the time, it's
-	// the one we supplied during connection, but some networks will rename
-	// users on connect.
-	if len(e.Params) > 0 {
-		c.state.Lock()
-		c.state.nick = e.Params[0]
-		c.state.Unlock()
-
-		c.state.notify(c, UPDATE_GENERAL)
-	}
-
+func handleConnect(c *Client, _ Event) {
 	time.Sleep(2 * time.Second)
 
 	c.mu.RLock()
