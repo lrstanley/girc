@@ -4,6 +4,9 @@
 
 <p align="center">girc -- :bomb: girc is a flexible IRC library for Go :ok_hand:</p>
 <p align="center">
+  <a href="https://github.com/lrstanley/girc/releases">
+    <img title="Release Downloads" src="https://img.shields.io/github/downloads/lrstanley/girc/total?style=flat-square">
+  </a>
   <a href="https://github.com/lrstanley/girc/tags">
     <img title="Latest Semver Tag" src="https://img.shields.io/github/v/tag/lrstanley/girc?style=flat-square">
   </a>
@@ -33,6 +36,10 @@
   </a>
   <a href="https://github.com/lrstanley/girc/pulls">
     <img title="Open Pull Requests" src="https://img.shields.io/github/issues-pr/lrstanley/girc?label=prs&style=flat-square">
+  </a>
+  <a href="https://github.com/lrstanley/girc/releases">
+    <img title="Latest Semver Release" src="https://img.shields.io/github/v/release/lrstanley/girc?style=flat-square">
+    <img title="Latest Release Date" src="https://img.shields.io/github/release-date/lrstanley/girc?label=date&style=flat-square">
   </a>
   <a href="https://github.com/lrstanley/girc/discussions/new?category=q-a">
     <img title="Ask a Question" src="https://img.shields.io/badge/support-ask_a_question!-blue?style=flat-square">
